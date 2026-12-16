@@ -20,8 +20,6 @@ from preprocessing import (
 )
 from sklearn.metrics import confusion_matrix, classification_report
 
-
-
 criterion = nn.CrossEntropyLoss()
 
 optimizer = optim.Adam(
