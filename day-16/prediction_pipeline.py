@@ -4,6 +4,7 @@ import torch
 from model import (
     build_model_a
 )
+from config import MODEL_PATH, SCALER_PATH
 
 def predict_crypto_trend(market_data):
     class_names = {
@@ -20,7 +21,7 @@ def predict_crypto_trend(market_data):
     ]
 
     df = pd.DataFrame([market_data], columns=feature_names)
-    scaler = joblib.load("scaler.pkl")
+    scaler = joblib.load(SCALER_PATH)
     scaled_data = scaler.transform(df)
     tensor = torch.tensor(
         scaled_data, dtype=torch.float32
@@ -29,7 +30,7 @@ def predict_crypto_trend(market_data):
 
     model.load_state_dict(
         torch.load(
-            "best_model.pth",
+            MODEL_PATH,
             map_location="cpu",
             weights_only=True
         )
@@ -41,17 +42,12 @@ def predict_crypto_trend(market_data):
             outputs,
             dim=1
         )
-        
-    return class_names[predictions.item()]
+        probabilities = torch.softmax(outputs, dim=1)
+        predicted_class = predictions.item()
+        confidence = probabilities[0, predicted_class].item()
 
+        return {
+            "prediction": class_names[predicted_class],
+            "confidence": round(confidence, 4)
+        }
 
-market_data = {
-    "price_change": -1.4162283661477026,
-    "volume_change": -0.005242192613697183,
-    "volatility": -2.3515155841944706,
-    "price_volume_interaction": 1.0062577730028914,
-    "absolute_price_change": -2.4607527856297384
-}
-
-prediction = predict_crypto_trend(market_data)
-print("Predicted trend:", prediction)
