@@ -1,0 +1,10 @@
+
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+fastapi==0.162.5
+uvicorn==0.54.0
+pandas==2.3.3
+joblib==1.6.0
+scikit-learn==1.7.2
+python-dotenv==1.2.4
+torch==2.14.1+cpu
