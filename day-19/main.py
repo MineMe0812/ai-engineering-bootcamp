@@ -2,6 +2,9 @@ import logging
 import time
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
+import json
+from pathlib import Path
+from fastapi import BackgroundTasks
 
 from prediction_pipeline import (
     predict_crypto_trend, load_prediction_assets
@@ -13,6 +16,23 @@ logging.basicConfig(
 )
 
 logger = logging.getLogger(__name__)
+
+def save_prediction_report(result):
+    report_path = Path("reports/predictions.jsonl")
+
+    try:
+        report_path.parent.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        with report_path.open("a") as file:
+            file.write(json.dumps(result) + "\n")
+
+        logger.info("Prediction report saved successfully")
+
+    except Exception:
+        logger.exception("Failed to save prediction report")
 
 class MarketData(BaseModel):
     price_change: float = Field(...)
@@ -47,11 +67,17 @@ def home():
     return {"message": "Crypto Trend Prediction API"}
 
 @app.post("/predict")
-def predict(data: MarketData):
+def predict(data: MarketData, background_tasks: BackgroundTasks):
     start_time = time.perf_counter()
     market_data = data.model_dump()
     try:
         result = predict_crypto_trend(market_data, model, scaler)
+
+        background_tasks.add_task(
+            save_prediction_report,
+            result
+        )
+        
         duration_ms = (time.perf_counter() - start_time) * 1000
 
         logger.info(
