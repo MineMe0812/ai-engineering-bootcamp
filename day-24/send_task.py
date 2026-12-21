@@ -1,11 +1,13 @@
-from celery_app import add_numbers
+from report_tasks import save_prediction_report
 
-task = add_numbers.delay(10, 20)
+prediction = {
+    "prediction_id": "prediction-001",
+    "prediction": "UP",
+    "confidence": 0.97
+}
 
-print("Task ID:", task.id)
-print("Task submitted!")
+task1 = save_prediction_report.delay(prediction)
+print(task1.get(timeout=10))
 
-# Wait for the result
-result = task.get(timeout=10)
-
-print("Task result:", result)
+task2 = save_prediction_report.delay(prediction)
+print(task2.get(timeout=10))

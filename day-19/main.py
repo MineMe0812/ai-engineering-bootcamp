@@ -1,3 +1,4 @@
+from uuid import uuid4
 import logging
 import time
 from fastapi import FastAPI, HTTPException
@@ -55,6 +56,8 @@ def predict(data: MarketData):
     market_data = data.model_dump()
     try:
         result = predict_crypto_trend(market_data, model, scaler)
+
+        result["prediction_id"] = str(uuid4())
 
         save_prediction_report.delay(result)
         
