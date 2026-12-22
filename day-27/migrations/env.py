@@ -6,6 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from models import Base
+from market_models import OHLCVCandle
 
 import os
 from dotenv import load_dotenv
