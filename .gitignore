@@ -1,6 +1,13 @@
-.venv/
 __pycache__/
-*.pyc
-.ipynb_checkpoints/
+.pytest_cache/
+*.py[cod]
 .env
-*.db
+.venv/
+backups/
+*.pth
+*.pt
+*.csv
+*pkl
+*.json
+*.txt
+*.npz
